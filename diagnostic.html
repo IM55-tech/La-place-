@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La place — Diagnostic d'installation</title>
+<style>body{font:15px system-ui,sans-serif;background:#071F20;color:#e8f3ef;margin:0;padding:16px}h1{font-size:20px}li{margin:8px 0;list-style:none}b.ok{color:#34d399}b.ko{color:#fb7185}code{background:#0F3D3E;padding:1px 5px;border-radius:6px;word-break:break-all}a{color:#F59E0B}</style></head>
+<body><h1>🔧 Diagnostic d'installation — La place</h1><ul id="o"></ul><p><a href="./">← Retour à l'application</a></p>
+<script>
+const o=document.getElementById('o');
+const add=(ok,t)=>{const l=document.createElement('li');l.innerHTML=(ok?'<b class=ok>✔</b> ':'<b class=ko>✘</b> ')+t;o.appendChild(l)};
+(async()=>{
+ add(location.protocol==='https:'||location.hostname==='localhost','Adresse sécurisée (HTTPS) : <code>'+location.origin+location.pathname.replace(/[^/]*$/,'')+'</code>');
+ add(true,'Mode actuel : '+(matchMedia('(display-mode: standalone)').matches?'application installée':'navigateur (normal avant l’installation)'));
+ try{const link=await fetch('index.html',{cache:'no-store'});const t=await link.text();
+  add(/rel="manifest"/.test(t),'index.html contient le lien vers le manifeste (si ✘ : l’ancien index.html est encore en ligne)');}catch(e){add(false,'index.html introuvable')}
+ let m;try{const r=await fetch('manifest.json',{cache:'no-store'});m=await r.json();add(r.ok,'manifest.json trouvé : <code>'+m.name+'</code>')}catch(e){add(false,'manifest.json introuvable ou invalide → envoyer ce fichier à la racine du dépôt')}
+ if(m){for(const i of m.icons){try{const r=await fetch(i.src,{cache:'no-store'});add(r.ok,'Icône <code>'+i.src+'</code> ('+i.sizes+')')}catch(e){add(false,'Icône <code>'+i.src+'</code> introuvable')}}}
+ try{const r=await fetch('sw.js',{cache:'no-store'});add(r.ok,'sw.js trouvé à la racine')}catch(e){add(false,'sw.js introuvable')}
+ const reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
+ add(!!reg,'Service worker enregistré'+(reg?' (portée <code>'+reg.scope+'</code>)':' — ouvrez d’abord l’application une fois, puis revenez ici'));
+ add(!/(FBAN|FBAV|Instagram|Messenger|WhatsApp|; wv\))/.test(navigator.userAgent),'Ouvert dans le vrai Chrome (pas dans le navigateur intégré d’une autre appli)');
+})();
+</script></body></html>
